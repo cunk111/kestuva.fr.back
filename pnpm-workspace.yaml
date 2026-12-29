@@ -1,3 +1,9 @@
 # pnpm waits a day before it installs a new version, in case it turns out to be malicious. Not for our own.
 minimumReleaseAgeExclude:
   - "@cunk111/*"
+# None of these packages needs its installation script here, so none runs one.
+allowBuilds:
+  cpu-features: false
+  esbuild: false
+  protobufjs: false
+  ssh2: false

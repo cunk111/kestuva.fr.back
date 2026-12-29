@@ -41,15 +41,23 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
       - run: pnpm typecheck
 
+  # On the runner itself: the tests start PostgreSQL with Podman (constitution, T3), which a job in a container
+  # cannot reach.
   test:
     name: Tests and coverage (Vitest)
     runs-on: ubuntu-24.04
-    container: *node
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
       - uses: ./.github/actions/install
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          systemctl --user start podman.socket
+          echo "DOCKER_HOST=unix://$(podman info --format '{{.Host.RemoteSocket.Path}}')" >> "$GITHUB_ENV"
       - run: pnpm test:coverage
 
   mutation:
@@ -90,7 +98,9 @@ jobs:
       - name: Start, and answer
         run: |
           podman run --detach --name back --publish 4000:4000 \
-            --env SITE_URL=https://kestuva.fr --env DEMO_USER_EMAIL=demo@example.com --env DEMO_USER_PASSWORD=a-fictional-password \
+            --env SITE_URL=https://kestuva.fr --env DATABASE_URL=postgres://nowhere.example/kestuva \
+            --env AUTH_SECRET=a-fictional-secret-for-this-test-only --env DEMO_USER_NAME=Demo \
+            --env DEMO_USER_EMAIL=demo@example.com --env DEMO_USER_PASSWORD=a-fictional-password \
             kestuva-back:ci
           curl --silent --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:4000/demo-user | grep demo@example.com
       - if: failure()
