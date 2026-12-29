@@ -6,6 +6,7 @@ export type Config = {
 	port: number
 	// The address people type to open the site.
 	siteUrl: string
+	demoUser: { email: string; password: string }
 }
 
 type Variables = {
@@ -13,6 +14,8 @@ type Variables = {
 	HOST: string
 	PORT: number
 	SITE_URL: string
+	DEMO_USER_EMAIL: string
+	DEMO_USER_PASSWORD: string
 }
 
 const isWebAddress = (value: string) =>
@@ -27,12 +30,26 @@ const ajv = new Ajv2020({
 
 const areVariables = ajv.compile<Variables>({
 	type: "object",
-	required: ["NODE_ENV", "HOST", "PORT", "SITE_URL"],
+	required: [
+		"NODE_ENV",
+		"HOST",
+		"PORT",
+		"SITE_URL",
+		"DEMO_USER_EMAIL",
+		"DEMO_USER_PASSWORD",
+	],
 	properties: {
 		NODE_ENV: { enum: ["development", "production"] },
 		HOST: { type: "string", minLength: 1 },
 		PORT: { type: "integer", minimum: 1, maximum: 65535 },
 		SITE_URL: { type: "string", format: "web-address" },
+		// The limits of the contract. Better Auth asks for 8 characters or more.
+		DEMO_USER_EMAIL: {
+			type: "string",
+			pattern: "^[^@\\s]+@[^@\\s]+$",
+			maxLength: 254,
+		},
+		DEMO_USER_PASSWORD: { type: "string", minLength: 8, maxLength: 128 },
 	},
 	if: { properties: { NODE_ENV: { const: "production" } } },
 	// biome-ignore lint/suspicious/noThenProperty: "then" is a keyword of JSON Schema, not a promise.
@@ -58,5 +75,9 @@ export function readConfig(env: Record<string, string | undefined>): Config {
 		host: variables.HOST,
 		port: variables.PORT,
 		siteUrl: variables.SITE_URL,
+		demoUser: {
+			email: variables.DEMO_USER_EMAIL,
+			password: variables.DEMO_USER_PASSWORD,
+		},
 	}
 }

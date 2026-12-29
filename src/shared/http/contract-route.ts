@@ -1,6 +1,6 @@
 import type { operations } from "@cunk111/kestuva-contract"
 import type { FastifyInstance, FastifyRequest } from "fastify"
-import type { OperationId } from "./contract.ts"
+import { contractSchemas, findOperation, type OperationId } from "./contract.ts"
 
 type JsonOf<Message> = Message extends {
 	content: { "application/json": infer Json }
@@ -26,8 +26,33 @@ export type Route<Id extends OperationId> = (
 	request: FastifyRequest,
 ) => AnswerTo<Id> | Promise<AnswerTo<Id>>
 
+// Serves an operation of the contract. The address, the method and the check of the request come from the
+// contract, so a route cannot say something else (C6, SEC3).
 export function contractRoute<Id extends OperationId>(
-	_server: FastifyInstance,
-	_operationId: Id,
-	_route: NoInfer<Route<Id>>,
-): void {}
+	server: FastifyInstance,
+	operationId: Id,
+	route: NoInfer<Route<Id>>,
+): void {
+	const { path, method, operation, pointer } = findOperation(operationId)
+	// Not in Fastify's own validator: it reads an older version of JSON Schema, and does not tell TypeScript
+	// what the body is.
+	const isBody = contractSchemas.compile<BodyOf<Id>>(
+		operation.requestBody === undefined
+			? {}
+			: {
+					$ref: `contract${pointer}/requestBody/content/application~1json/schema`,
+				},
+	)
+	server.route({
+		method,
+		url: path,
+		handler: async (request, reply) => {
+			const received: unknown = request.body
+			if (!isBody(received)) {
+				return reply.code(400).send({ error: "invalid-request" })
+			}
+			const { status, body, headers = {} } = await route(received, request)
+			return reply.code(status).headers(headers).send(body)
+		},
+	})
+}

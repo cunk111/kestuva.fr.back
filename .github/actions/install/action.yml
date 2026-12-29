@@ -1,0 +1,19 @@
+name: Install
+description: Installs pnpm and the dependencies, with the right to read the contract on GitHub Packages.
+
+inputs:
+  token:
+    description: A token that can read packages.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - run: npm install --global pnpm@12.31.0
+      shell: bash
+    - run: echo "//npm.pkg.github.com/:_authToken=$TOKEN" >> ~/.npmrc
+      shell: bash
+      env:
+        TOKEN: ${{ inputs.token }}
+    - run: pnpm install --frozen-lockfile --ignore-scripts
+      shell: bash

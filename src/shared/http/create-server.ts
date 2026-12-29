@@ -19,9 +19,9 @@ export function createServer(logs: Writable) {
 	)
 
 	server.setErrorHandler((error: FastifyError, request, reply) => {
-		const status = error.statusCode ?? 500
-		if (status < 500) {
-			return reply.code(status).send({ error: "invalid-request" })
+		if ((error.statusCode ?? 500) < 500) {
+			// Always 400, whatever Fastify would say: the contract has no other status for it.
+			return reply.code(400).send({ error: "invalid-request" })
 		}
 		// The caller learns nothing about what broke: only the logs say it.
 		request.log.error(error)

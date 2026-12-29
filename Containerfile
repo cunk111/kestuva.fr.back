@@ -1,8 +1,9 @@
 FROM docker.io/library/node:26.15.1-bookworm-slim AS build
 WORKDIR /app
 RUN npm install --global pnpm@12.31.0
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile --ignore-scripts
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+# The token that reads the contract on GitHub Packages. A secret of the build never stays in the image.
+RUN --mount=type=secret,id=npmrc,target=/root/.npmrc pnpm install --frozen-lockfile --ignore-scripts
 COPY . .
 RUN pnpm build && pnpm prune --prod --ignore-scripts
 
