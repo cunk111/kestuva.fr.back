@@ -1,41 +1,84 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
-	"vcs": {
-		"enabled": true,
-		"clientKind": "git",
-		"useIgnoreFile": true
-	},
-	"files": {
-		"ignoreUnknown": true
-	},
-	"formatter": {
-		"indentStyle": "tab"
-	},
+	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+	"files": { "ignoreUnknown": true },
+	"formatter": { "indentStyle": "tab" },
 	"javascript": {
-		"formatter": {
-			"trailingCommas": "all",
-			"semicolons": "asNeeded"
-		}
+		"formatter": { "trailingCommas": "all", "semicolons": "asNeeded" }
 	},
 	"linter": {
 		"rules": {
 			"preset": "recommended",
-			"suspicious": {
-				"noExplicitAny": "error"
-			},
-			"style": {
-				"noNonNullAssertion": "error",
-				"noDefaultExport": "error"
-			}
+			"suspicious": { "noExplicitAny": "error" },
+			"style": { "noNonNullAssertion": "error", "noDefaultExport": "error" }
 		}
 	},
 	"overrides": [
 		{
 			"includes": ["vitest.config.ts"],
+			"linter": { "rules": { "style": { "noDefaultExport": "off" } } }
+		},
+		{
+			"includes": ["src/modules/*/domain/**", "!**/*.test.ts"],
 			"linter": {
 				"rules": {
 					"style": {
-						"noDefaultExport": "off"
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["**", "../**", "!./*"],
+										"message": "domain/ imports only domain/ (constitution, A3)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/modules/*/application/**", "!**/*.test.ts"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": ["**", "../**", "!./*", "!../domain/*"],
+										"message": "application/ imports only domain/ and application/ (constitution, A3)."
+									}
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/modules/*/adapters/**", "!**/*.test.ts"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": {
+							"level": "error",
+							"options": {
+								"patterns": [
+									{
+										"group": [
+											"../**/*/domain/**",
+											"../**/*/adapters/**",
+											"!../domain/**",
+											"!../../domain/**"
+										],
+										"message": "A module uses another one only through its use cases (constitution, A3)."
+									}
+								]
+							}
+						}
 					}
 				}
 			}
