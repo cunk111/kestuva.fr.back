@@ -36,7 +36,7 @@ describe("createServer", () => {
 		expect(lines.join("")).toContain("the database password is wrong")
 	})
 
-	it("keeps the status of a request that Fastify refuses", async () => {
+	it("answers 400 to a request that Fastify refuses", async () => {
 		const { server } = createLoggedServer()
 		server.post("/form", () => "never reached")
 
