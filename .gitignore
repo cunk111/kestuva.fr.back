@@ -7,3 +7,4 @@ coverage/
 # Never a secret in the repository (SEC1)
 .env*
 !.env.example
+.stryker-tmp/

@@ -16,4 +16,4 @@ pnpm dev
 
 The server then listens on http://127.0.0.1:4000. Try http://127.0.0.1:4000/demo-user.
 
-Other commands: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
+Other commands: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:mutation`, `pnpm build`.

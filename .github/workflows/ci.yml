@@ -52,6 +52,16 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
       - run: pnpm test:coverage
 
+  mutation:
+    name: Mutation score of the domain (Stryker)
+    runs-on: ubuntu-24.04
+    container: *node
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: npm install --global pnpm@12.31.0
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm test:mutation
+
   build:
     name: Build (tsc)
     runs-on: ubuntu-24.04
