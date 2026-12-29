@@ -1,0 +1,3 @@
+# pnpm waits a day before it installs a new version, in case it turns out to be malicious. Not for our own.
+minimumReleaseAgeExclude:
+  - "@cunk111/*"

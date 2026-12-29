@@ -185,6 +185,9 @@ importers:
 
   .:
     dependencies:
+      '@cunk111/kestuva-contract':
+        specifier: 1.0.0
+        version: 1.0.0
       ajv:
         specifier: 8.21.0
         version: 8.21.0
@@ -299,6 +302,9 @@ packages:
     engines: {node: '>=14.21.3'}
     cpu: [x64]
     os: [win32]
+
+  '@cunk111/kestuva-contract@1.0.0':
+    resolution: {integrity: sha512-QnWn6WV4aUlBmdnCQhy/gf0/9KwN7MesoVGphxCQOwG+K22vBaIHMmeMZeTtWdUXHtlMqhZ2eSBc9pgfCSwewQ==, tarball: https://npm.pkg.github.com/download/@cunk111/kestuva-contract/1.0.0/2aca2e26ba94837d2291c58198043862804cd0a7}
 
   '@fastify/ajv-compiler@4.0.9':
     resolution: {integrity: sha512-r7l+tGli5qCwRda9RUxpm97PweKFAQQtSNjqSPaArN6Jhz0iEm1K1Gd+e07WeccEqZtR3UpYS3sQ4kA4U0UBrQ==}
@@ -1084,6 +1090,8 @@ snapshots:
 
   '@biomejs/cli-win32-x64@2.6.11':
     optional: true
+
+  '@cunk111/kestuva-contract@1.0.0': {}
 
   '@fastify/ajv-compiler@4.0.9':
     dependencies:
