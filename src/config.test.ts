@@ -6,6 +6,8 @@ const valid = {
 	HOST: "127.0.0.1",
 	PORT: "4000",
 	SITE_URL: "http://localhost:3000",
+	DEMO_USER_EMAIL: "demo@example.com",
+	DEMO_USER_PASSWORD: "fictional",
 }
 
 describe("readConfig", () => {
@@ -15,6 +17,7 @@ describe("readConfig", () => {
 			host: "127.0.0.1",
 			port: 4000,
 			siteUrl: "http://localhost:3000",
+			demoUser: { email: "demo@example.com", password: "fictional" },
 		})
 	})
 
@@ -34,6 +37,14 @@ describe("readConfig", () => {
 
 	it.each(["0", "65536", "4000.5", ""])("refuses the port %j", (PORT) => {
 		expect(() => readConfig({ ...valid, PORT })).toThrow("PORT")
+	})
+
+	it.each([
+		["DEMO_USER_EMAIL", "without an @", "demo.example.com"],
+		["DEMO_USER_PASSWORD", "too short", "7 chars"],
+		["DEMO_USER_PASSWORD", "too long", "a".repeat(129)],
+	])("refuses %s when it is %s", (name, _problem, value) => {
+		expect(() => readConfig({ ...valid, [name]: value })).toThrow(name)
 	})
 
 	it("refuses a site without https in production", () => {
