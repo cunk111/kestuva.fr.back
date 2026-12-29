@@ -14,4 +14,4 @@ pnpm dev
 
 The server then listens on http://127.0.0.1:4000. It has no route yet: every address answers `{"error":"not-found"}`.
 
-Other commands: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm build`.
+Other commands: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:mutation`, `pnpm build`.
