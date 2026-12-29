@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.DS_Store
+*.log
+
+# Never a secret in the repository (SEC1)
+.env*
+!.env.example
