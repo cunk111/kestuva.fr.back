@@ -28,7 +28,12 @@
 							"options": {
 								"patterns": [
 									{
-										"group": ["**", "../**", "!./*"],
+										"group": [
+											"**",
+											"../**",
+											"!./*",
+											"!../../../shared/domain/*"
+										],
 										"message": "domain/ imports only domain/ (constitution, A3)."
 									}
 								]
@@ -48,7 +53,13 @@
 							"options": {
 								"patterns": [
 									{
-										"group": ["**", "../**", "!./*", "!../domain/*"],
+										"group": [
+											"**",
+											"../**",
+											"!./*",
+											"!../domain/*",
+											"!../../../shared/domain/*"
+										],
 										"message": "application/ imports only domain/ and application/ (constitution, A3)."
 									}
 								]
