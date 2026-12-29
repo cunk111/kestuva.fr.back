@@ -1,7 +1,7 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
 	"vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-	"files": { "ignoreUnknown": true },
+	"files": { "ignoreUnknown": true, "includes": ["**", "!migrations/meta"] },
 	"formatter": { "indentStyle": "tab" },
 	"javascript": {
 		"formatter": { "trailingCommas": "all", "semicolons": "asNeeded" }
@@ -15,7 +15,7 @@
 	},
 	"overrides": [
 		{
-			"includes": ["vitest.config.ts"],
+			"includes": ["vitest.config.ts", "drizzle.config.ts"],
 			"linter": { "rules": { "style": { "noDefaultExport": "off" } } }
 		},
 		{

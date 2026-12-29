@@ -19,5 +19,5 @@
 		"erasableSyntaxOnly": true,
 		"verbatimModuleSyntax": true
 	},
-	"include": ["src", "scripts", "vitest.config.ts"]
+	"include": ["src", "scripts", "vitest.config.ts", "drizzle.config.ts"]
 }
