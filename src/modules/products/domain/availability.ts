@@ -4,6 +4,14 @@ export type Availability =
 	| { kind: "low-stock"; left: number }
 	| { kind: "sold-out" }
 
-export function availabilityOf(_stock: number): Availability {
-	return { kind: "in-stock" }
+// From this number down, the site says how many are left (AC4.2).
+const LOW_STOCK = 5
+
+export function availabilityOf(stock: number): Availability {
+	if (stock === 0) {
+		return { kind: "sold-out" }
+	}
+	return stock <= LOW_STOCK
+		? { kind: "low-stock", left: stock }
+		: { kind: "in-stock" }
 }
