@@ -1,9 +1,15 @@
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
+import type { FastifyBaseLogger } from "fastify"
 import type { Database } from "../../../../shared/database/database.ts"
 import { accounts, sessions, users, verifications } from "./tables.ts"
 
-export type AuthSettings = Readonly<{ siteUrl: string; secret: string }>
+export type AuthSettings = Readonly<{
+	siteUrl: string
+	secret: string
+	// Without it, Better Auth writes to the console.
+	log?: FastifyBaseLogger
+}>
 
 export type Auth = ReturnType<typeof createAuth>
 

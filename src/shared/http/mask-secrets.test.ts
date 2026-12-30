@@ -1,3 +1,4 @@
+import { DrizzleQueryError } from "drizzle-orm/errors"
 import { describe, expect, it } from "vitest"
 import { maskSecrets } from "./mask-secrets.ts"
 
@@ -22,6 +23,29 @@ describe("maskSecrets", () => {
 		expect(mask({ msg: "No User for demo.user+1@example.com." })).toEqual({
 			msg: "No User for [hidden].",
 		})
+	})
+
+	it("hides the values of a query that failed, and keeps the query", () => {
+		const cause = Object.assign(new Error("duplicate key value"), {
+			detail: "Key (token)=(abc123) already exists.",
+		})
+		const error = new DrizzleQueryError(
+			'select * from "users" where "email" = $1',
+			["robinson@localhost\non two lines", "abc123"],
+			cause,
+		)
+		const { message, stack, query, params } = error
+		const { detail } = cause
+
+		const masked = mask({
+			err: { message, stack, query, params, cause: { detail } },
+		})
+
+		expect(JSON.stringify(masked)).not.toMatch(/robinson|two lines|abc123/)
+		expect(masked.err.message).toBe(
+			'Failed query: select * from "users" where "email" = $1\nparams: [hidden]',
+		)
+		expect(masked.err.stack).toContain("mask-secrets.test.ts")
 	})
 
 	it("changes nothing else", () => {
