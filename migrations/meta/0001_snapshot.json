@@ -1,5 +1,5 @@
 {
-  "id": "2e78b5a9-2f01-43e1-a176-c557e44fc049",
+  "id": "bba554cf-34b4-420b-a152-3a4d2d48972f",
   "prevId": "1022834a-64f9-4b5c-b280-0d1af647e47d",
   "version": "7",
   "dialect": "postgresql",
@@ -103,7 +103,16 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "products_price": {
+          "name": "products_price",
+          "value": "\"products\".\"euro_cents\" > 0"
+        },
+        "products_stock": {
+          "name": "products_stock",
+          "value": "\"products\".\"stock\" >= 0"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.accounts": {
