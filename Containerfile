@@ -16,5 +16,7 @@ ENV NODE_ENV=production \
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/migrations ./migrations
 EXPOSE 4000
+# To prepare the database, run dist/commands/migrate-database.js, then dist/commands/save-demo-user.js instead.
 CMD ["dist/main.js"]

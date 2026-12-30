@@ -33,6 +33,23 @@ export DOCKER_HOST=unix://$(podman machine inspect --format '{{.ConnectionInfo.P
 
 Other commands: `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:mutation`, `pnpm build`.
 
+## The image
+
+After each merge, the CI publishes `ghcr.io/cunk111/kestuva.fr.back`, with two tags: the commit, which never moves, and `main`, the last one. The same image runs three things:
+
+| Command                             | Does                                                        |
+| ----------------------------------- | ----------------------------------------------------------- |
+| none                                | Starts the server                                           |
+| `dist/commands/migrate-database.js` | Brings the tables up to date                                |
+| `dist/commands/save-demo-user.js`   | Creates the Demo User, or puts back their name and password |
+
+All three read the variables of `.env.example`. `scripts/try-image.sh` runs them one after the other on an empty database, as the CI does before it publishes:
+
+```sh
+podman build --secret id=npmrc,src=$HOME/.npmrc --tag kestuva-back:try --file Containerfile .
+scripts/try-image.sh kestuva-back:try
+```
+
 ## Changing the tables
 
 Change `tables.ts` in the module, then `pnpm database:generate --name what-changes` writes the SQL. Read it before you commit it, and never change a migration that is on `main`.

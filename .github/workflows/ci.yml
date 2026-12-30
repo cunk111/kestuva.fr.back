@@ -14,7 +14,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # On main, a run publishes the image of its merge.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Actions are pinned to a commit SHA, and the Node.js image to a digest, not to a movable tag, so a compromised tag
 # cannot change what runs.
@@ -84,6 +85,8 @@ jobs:
 
   image:
     name: Container image (Podman)
+    # On main, "publish" builds it and tries it.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -92,6 +95,37 @@ jobs:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: podman build --secret "id=npmrc,src=$RUNNER_TEMP/npmrc" --tag kestuva-back:ci --file Containerfile .
       - run: scripts/try-image.sh kestuva-back:ci
+
+  # Apart from "image", so that a PR never runs with the right to publish.
+  publish:
+    name: Publish the image on GitHub Packages
+    if: github.event_name == 'push'
+    needs: [lint, typecheck, test, mutation, build, secrets, audit]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: echo "//npm.pkg.github.com/:_authToken=$TOKEN" > "$RUNNER_TEMP/npmrc"
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The label ties the package to this repository.
+      - run: |
+          podman build --secret "id=npmrc,src=$RUNNER_TEMP/npmrc" --file Containerfile \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$IMAGE:$GITHUB_SHA" --tag "$IMAGE:main" .
+      # What is published is exactly what has just been tried.
+      - run: scripts/try-image.sh "$IMAGE:$GITHUB_SHA"
+      - run: |
+          podman login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
+          podman push "$IMAGE:$GITHUB_SHA"
+          podman push "$IMAGE:main"
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   secrets:
     name: Secret scan (gitleaks)
