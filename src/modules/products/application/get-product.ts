@@ -1,15 +1,22 @@
 import type { Result } from "../../../shared/domain/result.ts"
-import { failure } from "../../../shared/domain/result.ts"
+import { failure, success } from "../../../shared/domain/result.ts"
 import type { Language } from "../domain/product.ts"
 import type { ProductShelf } from "./product-shelf.ts"
-import type { ProductDetails } from "./product-view.ts"
+import { type ProductDetails, summarize } from "./product-view.ts"
 
 export type UnknownProduct = { kind: "unknown-product" }
 
 export async function getProduct(
-	_shelf: ProductShelf,
-	_id: string,
-	_language: Language,
+	shelf: ProductShelf,
+	id: string,
+	language: Language,
 ): Promise<Result<ProductDetails, UnknownProduct>> {
-	return failure({ kind: "unknown-product" })
+	const product = await shelf.find(id)
+	if (product === null) {
+		return failure({ kind: "unknown-product" })
+	}
+	return success({
+		...summarize(product, language),
+		description: product.texts[language].description,
+	})
 }

@@ -1,5 +1,5 @@
-import type { Availability } from "../domain/availability.ts"
-import type { Price } from "../domain/price.ts"
+import { type Availability, availabilityOf } from "../domain/availability.ts"
+import { type Price, priceOf } from "../domain/price.ts"
 import type { Language, Product } from "../domain/product.ts"
 
 // A Product as the Catalogue shows it, in one language.
@@ -23,7 +23,7 @@ export function summarize(
 		id: product.id,
 		name,
 		pictureDescription,
-		price: { euroCents: 0, doubloons: 0 },
-		availability: { kind: "sold-out" },
+		price: priceOf(product.euroCents),
+		availability: availabilityOf(product.stock),
 	}
 }
