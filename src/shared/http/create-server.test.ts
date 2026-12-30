@@ -51,6 +51,22 @@ describe("createServer", () => {
 		expect(response.json()).toEqual({ error: "invalid-request" })
 	})
 
+	it.each([
+		["the front says", "203.0.113.7", "203.0.113.7"],
+		["the closest one says", "192.0.2.1, 203.0.113.7", "203.0.113.7"],
+		["the connection says, without the front", undefined, "127.0.0.1"],
+	])("takes the address of a Visitor that %s", async (_case, sent, address) => {
+		const { server } = createLoggedServer()
+		server.get("/address", ({ ip }) => ({ ip }))
+
+		const response = await server.inject({
+			url: "/address",
+			headers: sent ? { "x-forwarded-for": sent } : {},
+		})
+
+		expect(response.json()).toEqual({ ip: address })
+	})
+
 	it("logs neither a password, a cookie, an email nor an IP address", async () => {
 		const { server, lines } = createLoggedServer()
 		server.post("/form", (request) => {
