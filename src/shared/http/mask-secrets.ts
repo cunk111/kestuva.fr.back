@@ -10,18 +10,17 @@ const HIDDEN = "[hidden]"
 // Reads a whole line of log just before it is written. A list of the places where a secret can be would miss
 // the next one (SEC5).
 export function maskSecrets(line: string): string {
+	const hideValues = (text: string) => text.replace(QUERY_VALUES, `$1${HIDDEN}`)
 	const withoutEmails = line.replace(EMAIL, HIDDEN)
 	try {
 		const masked = JSON.stringify(
 			JSON.parse(withoutEmails, (key, value) => {
 				if (SECRET_KEY.test(key)) return HIDDEN
-				return typeof value === "string"
-					? value.replace(QUERY_VALUES, `$1${HIDDEN}`)
-					: value
+				return typeof value === "string" ? hideValues(value) : value
 			}),
 		)
 		return line.endsWith("\n") ? `${masked}\n` : masked
 	} catch {
-		return withoutEmails
+		return hideValues(withoutEmails)
 	}
 }

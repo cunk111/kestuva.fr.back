@@ -1,10 +1,7 @@
-import { readConfig } from "../config.ts"
-import { migrateDatabase, openDatabase } from "../shared/database/database.ts"
+import { migrateDatabase } from "../shared/database/database.ts"
+import { runCommand } from "./run-command.ts"
 
-const database = openDatabase(readConfig(process.env).database.url)
-try {
+await runCommand(async (database) => {
 	await migrateDatabase(database)
 	console.log("The database is up to date.")
-} finally {
-	await database.$client.end()
-}
+})
