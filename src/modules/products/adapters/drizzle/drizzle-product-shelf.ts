@@ -1,9 +1,75 @@
+import { asc, eq } from "drizzle-orm"
 import type { Database } from "../../../../shared/database/database.ts"
 import type { ProductShelf } from "../../application/product-shelf.ts"
+import {
+	LANGUAGES,
+	type Product,
+	type ProductDraft,
+	readProduct,
+} from "../../domain/product.ts"
+import { products, productTexts } from "./tables.ts"
 
-export function drizzleProductShelf(_database: Database): ProductShelf {
+// One row for each text of a Product, and one without text for a Product that has none.
+type Row = {
+	product: typeof products.$inferSelect
+	texts: typeof productTexts.$inferSelect | null
+}
+
+const languageOf = ({ texts }: Row) =>
+	LANGUAGES.find((language) => language === texts?.language)
+
+function toDrafts(rows: readonly Row[]): readonly ProductDraft[] {
+	const drafts = new Map<string, ProductDraft>()
+	for (const row of rows) {
+		const { id, euroCents, stock } = row.product
+		const draft = drafts.get(id) ?? { id, euroCents, stock, texts: {} }
+		const language = languageOf(row)
+		if (language === undefined || row.texts === null) {
+			drafts.set(id, draft)
+			continue
+		}
+		const { name, description, pictureDescription } = row.texts
+		drafts.set(id, {
+			...draft,
+			texts: {
+				...draft.texts,
+				[language]: { name, description, pictureDescription },
+			},
+		})
+	}
+	return [...drafts.values()]
+}
+
+// Only checked Products are saved, so a wrong one here is a fault to repair and not a case to handle (K6).
+function toProduct(draft: ProductDraft): Product {
+	const product = readProduct(draft)
+	if (!product.ok) {
+		throw new Error(
+			`The Product "${draft.id}" is wrong in the database: ${JSON.stringify(product.error)}`,
+		)
+	}
+	return product.value
+}
+
+export function drizzleProductShelf(database: Database): ProductShelf {
+	const selectRows = () =>
+		database
+			.select({ product: products, texts: productTexts })
+			.from(products)
+			.leftJoin(productTexts, eq(productTexts.productId, products.id))
+
 	return {
-		list: async () => [],
-		find: async () => null,
+		async list() {
+			// The identifier settles it between two Products with the same position.
+			const rows = await selectRows().orderBy(
+				asc(products.position),
+				asc(products.id),
+			)
+			return toDrafts(rows).map(toProduct)
+		},
+		async find(id) {
+			const [draft] = toDrafts(await selectRows().where(eq(products.id, id)))
+			return draft === undefined ? null : toProduct(draft)
+		},
 	}
 }
