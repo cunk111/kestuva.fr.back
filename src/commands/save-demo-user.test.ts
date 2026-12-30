@@ -64,4 +64,19 @@ describe("Commands", () => {
 			command("save-demo-user", { DEMO_USER_NAME: "a".repeat(51) }),
 		).rejects.toThrow("DEMO_USER_NAME: name-too-long")
 	})
+
+	it("say why the database does not answer, and not whom they looked for (AC4.2)", async () => {
+		// Nothing listens on this port.
+		const run = command("save-demo-user", {
+			DATABASE_URL: "postgres://nobody@127.0.0.1:1/nothing",
+		})
+
+		await expect(run).rejects.toMatchObject({
+			code: 1,
+			stderr: expect.stringContaining("ECONNREFUSED"),
+		})
+		await expect(run).rejects.toMatchObject({
+			stderr: expect.not.stringContaining("robinson@"),
+		})
+	})
 })

@@ -54,6 +54,14 @@ describe("maskSecrets", () => {
 		expect(mask(line)).toEqual(line)
 	})
 
+	it("hides the values of a query in a text that is not JSON", () => {
+		const { message } = new DrizzleQueryError("select $1", ["abc123"])
+
+		expect(maskSecrets(message)).toBe(
+			"Failed query: select $1\nparams: [hidden]",
+		)
+	})
+
 	it("hides the emails of a line that is not JSON", () => {
 		expect(maskSecrets("crash for demo@example.com\n")).toBe(
 			"crash for [hidden]\n",
