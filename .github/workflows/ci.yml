@@ -91,20 +91,7 @@ jobs:
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: podman build --secret "id=npmrc,src=$RUNNER_TEMP/npmrc" --tag kestuva-back:ci --file Containerfile .
-      - name: Refuse to start without its configuration
-        run: |
-          ! podman run --rm kestuva-back:ci 2> refusal.txt
-          grep SITE_URL refusal.txt
-      - name: Start, and answer
-        run: |
-          podman run --detach --name back --publish 4000:4000 \
-            --env SITE_URL=https://kestuva.fr --env DATABASE_URL=postgres://nowhere.example/kestuva \
-            --env AUTH_SECRET=a-fictional-secret-for-this-test-only --env DEMO_USER_NAME=Demo \
-            --env DEMO_USER_EMAIL=demo@example.com --env DEMO_USER_PASSWORD=a-fictional-password \
-            kestuva-back:ci
-          curl --silent --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:4000/demo-user | grep demo@example.com
-      - if: failure()
-        run: podman logs back
+      - run: scripts/try-image.sh kestuva-back:ci
 
   secrets:
     name: Secret scan (gitleaks)
