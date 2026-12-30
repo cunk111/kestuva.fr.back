@@ -13,9 +13,10 @@ export function describeProductShelf(
 	describe(`ProductShelf, ${kind}`, () => {
 		it("gives all the Products, in the order they were put in (AC2.2)", async () => {
 			const shelf = await createShelf([SPARE_HOOK, EMPTY_CHEST])
-			const otherWay = await createShelf([EMPTY_CHEST, SPARE_HOOK])
-
 			expect(await shelf.list()).toEqual([SPARE_HOOK, EMPTY_CHEST])
+
+			// Read after the first one: on a real database, they are the same shelf, filled again.
+			const otherWay = await createShelf([EMPTY_CHEST, SPARE_HOOK])
 			expect(await otherWay.list()).toEqual([EMPTY_CHEST, SPARE_HOOK])
 		})
 
