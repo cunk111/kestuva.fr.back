@@ -1,0 +1,146 @@
+[
+	{
+		"id": "spare-hook",
+		"euroCents": 2400,
+		"stock": 18,
+		"texts": {
+			"en": {
+				"name": "Spare hook",
+				"description": "One size fits most wrists. Not recommended for scratching.",
+				"pictureDescription": "A curved steel hook on a brown leather cuff"
+			}
+		}
+	},
+	{
+		"id": "eye-patch",
+		"euroCents": 900,
+		"stock": 40,
+		"texts": {
+			"en": {
+				"name": "Eye patch",
+				"description": "Hides one eye, and most of your bad decisions. Fits left or right.",
+				"pictureDescription": "A black eye patch with a thin strap"
+			}
+		}
+	},
+	{
+		"id": "wooden-leg",
+		"euroCents": 7900,
+		"stock": 7,
+		"texts": {
+			"en": {
+				"name": "Wooden leg",
+				"description": "Solid oak, sold one at a time. Floats, should you need it to.",
+				"pictureDescription": "A turned wooden leg with leather straps at the top"
+			}
+		}
+	},
+	{
+		"id": "bottle-of-rum",
+		"euroCents": 1500,
+		"stock": 0,
+		"texts": {
+			"en": {
+				"name": "Bottle of rum (alcohol-free)",
+				"description": "All the swagger, none of the headache. The crew will never know.",
+				"pictureDescription": "A round, dark bottle with a cork and a label marked with a cross"
+			}
+		}
+	},
+	{
+		"id": "treasure-map",
+		"euroCents": 3500,
+		"stock": 1,
+		"texts": {
+			"en": {
+				"name": "Treasure map with a missing corner",
+				"description": "The corner with the cross on it, of course. The rest is very accurate.",
+				"pictureDescription": "An old map with a dotted path and one corner torn off"
+			}
+		}
+	},
+	{
+		"id": "rum-compass",
+		"euroCents": 5900,
+		"stock": 4,
+		"texts": {
+			"en": {
+				"name": "Compass that points to rum",
+				"description": "North is overrated. Works best near a harbour.",
+				"pictureDescription": "A brass compass whose red needle points to a small bottle"
+			}
+		}
+	},
+	{
+		"id": "secret-telling-parrot",
+		"euroCents": 12900,
+		"stock": 2,
+		"texts": {
+			"en": {
+				"name": "Parrot that repeats secrets",
+				"description": "Only yours, and only in front of guests. Eats biscuits and reputations.",
+				"pictureDescription": "A red, blue and yellow parrot on a wooden perch"
+			}
+		}
+	},
+	{
+		"id": "cutlass",
+		"euroCents": 8900,
+		"stock": 12,
+		"texts": {
+			"en": {
+				"name": "Cutlass",
+				"description": "Blunt on purpose. The look on your face does the rest.",
+				"pictureDescription": "A short curved sword with a brass guard"
+			}
+		}
+	},
+	{
+		"id": "spyglass",
+		"euroCents": 6500,
+		"stock": 15,
+		"texts": {
+			"en": {
+				"name": "Spyglass",
+				"description": "See trouble coming three waves ahead. Closed, it fits in a boot.",
+				"pictureDescription": "A brass spyglass made of three tubes, pulled open"
+			}
+		}
+	},
+	{
+		"id": "message-in-a-bottle",
+		"euroCents": 1200,
+		"stock": 25,
+		"texts": {
+			"en": {
+				"name": "Message in a bottle",
+				"description": "Written by somebody, for somebody else. Delivery times may vary.",
+				"pictureDescription": "A clear corked bottle with a rolled paper inside"
+			}
+		}
+	},
+	{
+		"id": "black-flag",
+		"euroCents": 2900,
+		"stock": 30,
+		"texts": {
+			"en": {
+				"name": "Black flag",
+				"description": "Makes introductions shorter. Machine washable, with other blacks.",
+				"pictureDescription": "A black flag with a white skull, flying from a wooden pole"
+			}
+		}
+	},
+	{
+		"id": "empty-treasure-chest",
+		"euroCents": 14900,
+		"stock": 5,
+		"texts": {
+			"en": {
+				"name": "Empty treasure chest",
+				"description": "The treasure is up to you. Lock included, key probably included.",
+				"pictureDescription": "An open wooden chest with iron bands and nothing in it"
+			}
+		}
+	}
+]

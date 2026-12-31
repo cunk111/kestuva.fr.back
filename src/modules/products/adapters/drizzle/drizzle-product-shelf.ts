@@ -1,4 +1,4 @@
-import { asc, eq } from "drizzle-orm"
+import { asc, eq, notInArray } from "drizzle-orm"
 import type { Database } from "../../../../shared/database/database.ts"
 import type { ProductShelf } from "../../application/product-shelf.ts"
 import {
@@ -71,6 +71,31 @@ export function drizzleProductShelf(database: Database): ProductShelf {
 			const [draft] = toDrafts(await selectRows().where(eq(products.id, id)))
 			return draft === undefined ? null : toProduct(draft)
 		},
-		async save() {},
+		async save(saved) {
+			await database.transaction(async (transaction) => {
+				const ids = saved.map(({ id }) => id)
+				await transaction.delete(products).where(notInArray(products.id, ids))
+				// Written again below: a language that the site no longer has goes away too.
+				await transaction.delete(productTexts)
+				for (const [position, product] of saved.entries()) {
+					const { id, euroCents, stock, texts } = product
+					await transaction
+						.insert(products)
+						.values({ id, position, euroCents, stock })
+						.onConflictDoUpdate({
+							target: products.id,
+							// Without the stock, which only the Shop changes from now on (plan 010, D7).
+							set: { position, euroCents },
+						})
+					await transaction.insert(productTexts).values(
+						LANGUAGES.map((language) => ({
+							productId: id,
+							language,
+							...texts[language],
+						})),
+					)
+				}
+			})
+		},
 	}
 }

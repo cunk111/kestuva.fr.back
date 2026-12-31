@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the image as a host would: an empty PostgreSQL, the migration, the Demo User, then the server.
+# Runs the image as a host would: an empty PostgreSQL, the migration, the Demo User, the Products, then the server.
 # Usage: scripts/try-image.sh kestuva-back:ci
 set -euo pipefail
 
@@ -44,6 +44,7 @@ settings=(
 echo "The image prepares the database"
 podman run --rm "${settings[@]}" "$image" dist/commands/migrate-database.js || fail "no migration"
 podman run --rm "${settings[@]}" "$image" dist/commands/save-demo-user.js || fail "no Demo User"
+podman run --rm "${settings[@]}" "$image" dist/commands/save-products.js || fail "no Products"
 
 echo "The Demo User signs in, and stays signed in"
 podman run --detach --name kestuva-try-back "${settings[@]}" "$image" >/dev/null
