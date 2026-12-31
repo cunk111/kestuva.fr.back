@@ -10,7 +10,8 @@ import type { Auth } from "../better-auth/create-auth.ts"
 
 // Turns the answers of Better Auth into those of our contract (ADR 0005).
 export function serveSession(server: FastifyInstance, auth: Auth): void {
-	contractRoute(server, "signIn", async ({ email, password }, request) => {
+	contractRoute(server, "signIn", async ({ body }, request) => {
+		const { email, password } = body
 		const path = "/sign-in/email"
 		const response = await askBetterAuth(auth, {
 			method: "POST",
@@ -38,7 +39,7 @@ export function serveSession(server: FastifyInstance, auth: Auth): void {
 		}
 	})
 
-	contractRoute(server, "getSession", async (_body, request) => {
+	contractRoute(server, "getSession", async (_received, request) => {
 		const path = "/get-session"
 		const response = await askBetterAuth(auth, {
 			method: "GET",
@@ -58,7 +59,7 @@ export function serveSession(server: FastifyInstance, auth: Auth): void {
 		}
 	})
 
-	contractRoute(server, "signOut", async (_body, request) => {
+	contractRoute(server, "signOut", async (_received, request) => {
 		const path = "/sign-out"
 		const { cookie } = request.headers
 		const response = await askBetterAuth(auth, {

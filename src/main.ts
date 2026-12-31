@@ -1,4 +1,6 @@
 import { readConfig } from "./config.ts"
+import { drizzleProductShelf } from "./modules/products/adapters/drizzle/drizzle-product-shelf.ts"
+import { serveProducts } from "./modules/products/adapters/http/product-routes.ts"
 import { createAuth } from "./modules/users/adapters/better-auth/create-auth.ts"
 import { serveDemoUser } from "./modules/users/adapters/http/demo-user-route.ts"
 import { serveSession } from "./modules/users/adapters/http/session-routes.ts"
@@ -16,6 +18,7 @@ const auth = createAuth(database, {
 })
 serveDemoUser(server, config.demoUser)
 serveSession(server, auth)
+serveProducts(server, drizzleProductShelf(database))
 
 // Without this, the whole server would stop when PostgreSQL restarts. The next query connects again.
 database.$client.on("error", (error) => server.log.error(error))
