@@ -16,7 +16,8 @@
 		"database:start": "podman run --detach --replace --name kestuva-postgres --publish 127.0.0.1:5432:5432 --volume kestuva-postgres:/var/lib/postgresql --env POSTGRES_USER=kestuva --env POSTGRES_PASSWORD=only-on-my-computer docker.io/library/postgres:18.7-alpine",
 		"database:migrate": "node --env-file=.env src/commands/migrate-database.ts",
 		"database:generate": "drizzle-kit generate",
-		"save-demo-user": "node --env-file=.env src/commands/save-demo-user.ts"
+		"save-demo-user": "node --env-file=.env src/commands/save-demo-user.ts",
+		"save-products": "node --env-file=.env src/commands/save-products.ts"
 	},
 	"engines": {
 		"node": ">=26"

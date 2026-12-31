@@ -17,6 +17,8 @@ COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/migrations ./migrations
+COPY --from=build /app/content ./content
 EXPOSE 4000
-# To prepare the database, run dist/commands/migrate-database.js, then dist/commands/save-demo-user.js instead.
+# To prepare the database, run instead dist/commands/migrate-database.js, then save-demo-user.js and
+# save-products.js from the same folder.
 CMD ["dist/main.js"]
