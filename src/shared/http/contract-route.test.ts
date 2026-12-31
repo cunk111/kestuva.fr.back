@@ -10,7 +10,7 @@ const nowhere = new Writable({ write: (_chunk, _encoding, done) => done() })
 function createSignInServer() {
 	const received: unknown[] = []
 	const server = createServer(nowhere)
-	contractRoute(server, "signIn", (body) => {
+	contractRoute(server, "signIn", ({ body }) => {
 		received.push(body)
 		return {
 			status: 200,

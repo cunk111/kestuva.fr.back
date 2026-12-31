@@ -1,6 +1,11 @@
 import type { operations } from "@cunk111/kestuva-contract"
 import type { FastifyInstance, FastifyRequest } from "fastify"
-import { contractSchemas, findOperation, type OperationId } from "./contract.ts"
+import {
+	addressSchema,
+	contractSchemas,
+	findOperation,
+	type OperationId,
+} from "./contract.ts"
 
 type JsonOf<Message> = Message extends {
 	content: { "application/json": infer Json }
@@ -9,6 +14,13 @@ type JsonOf<Message> = Message extends {
 	: undefined
 
 type BodyOf<Id extends OperationId> = JsonOf<operations[Id]["requestBody"]>
+
+// What the contract expects of an operation, once checked. A part that it does not have is undefined.
+export type RequestTo<Id extends OperationId> = {
+	body: BodyOf<Id>
+	path: operations[Id]["parameters"]["path"]
+	query: operations[Id]["parameters"]["query"]
+}
 
 type ResponsesOf<Id extends OperationId> = operations[Id]["responses"]
 
@@ -22,7 +34,7 @@ export type AnswerTo<Id extends OperationId> = {
 }[keyof ResponsesOf<Id>]
 
 export type Route<Id extends OperationId> = (
-	body: BodyOf<Id>,
+	received: RequestTo<Id>,
 	request: FastifyRequest,
 ) => AnswerTo<Id> | Promise<AnswerTo<Id>>
 
@@ -43,15 +55,30 @@ export function contractRoute<Id extends OperationId>(
 					$ref: `contract${pointer}/requestBody/content/application~1json/schema`,
 				},
 	)
+	const isPath = contractSchemas.compile<RequestTo<Id>["path"]>(
+		addressSchema(operationId, "path"),
+	)
+	const isQuery = contractSchemas.compile<RequestTo<Id>["query"]>(
+		addressSchema(operationId, "query"),
+	)
 	server.route({
 		method,
-		url: path,
+		// The contract writes {productId} where Fastify writes :productId.
+		url: path.replaceAll(/\{(\w+)\}/g, ":$1"),
 		handler: async (request, reply) => {
-			const received: unknown = request.body
-			if (!isBody(received)) {
+			const {
+				body: sent,
+				params,
+				query,
+			}: Record<"body" | "params" | "query", unknown> = request
+			if (!isBody(sent) || !isPath(params) || !isQuery(query)) {
 				return reply.code(400).send({ error: "invalid-request" })
 			}
-			const { status, body, headers = {} } = await route(received, request)
+			const {
+				status,
+				body,
+				headers = {},
+			} = await route({ body: sent, path: params, query }, request)
 			return reply.code(status).headers(headers).send(body)
 		},
 	})

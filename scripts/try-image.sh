@@ -56,4 +56,8 @@ grep --quiet '{"user":{"name":"Demo"}}' <<<"$answer" || fail "not signed in: $an
 cookie=$(sed --quiet --regexp-extended 's/^set-cookie: ([^;]+);.*/\1/ip' <<<"$answer")
 curl --silent $site/session --header "cookie: $cookie" | grep --quiet '"Demo"' || fail "signed out at once"
 
+echo "The Shop has its Products"
+curl --silent "$site/products?language=en" | grep --quiet '"spare-hook"' || fail "no Catalogue"
+curl --silent "$site/products/spare-hook?language=en" | grep --quiet '"description"' || fail "no Product"
+
 echo "✓ The image works"
