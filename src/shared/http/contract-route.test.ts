@@ -84,6 +84,51 @@ describe("contractRoute", () => {
 	})
 })
 
+describe("contractRoute, with parameters in the address", () => {
+	function createProductServer() {
+		const calls: string[] = []
+		const server = createServer(nowhere)
+		contractRoute(server, "getProduct", (_received, request) => {
+			calls.push(request.url)
+			return { status: 404, body: { error: "unknown-product" } }
+		})
+		return { server, calls }
+	}
+
+	it.each([
+		["what the contract asks for", "/products/spare-hook?language=en"],
+		// A page may be opened from a link that somebody else completed.
+		["one more parameter", "/products/spare-hook?language=en&from=mail"],
+	])("accepts %s", async (_case, url) => {
+		const { server, calls } = createProductServer()
+
+		const response = await server.inject(url)
+
+		expect(contractProblems("getProduct", response)).toEqual([])
+		expect(calls).toEqual([url])
+	})
+
+	it.each([
+		["a missing parameter", "/products/spare-hook"],
+		["an empty parameter", "/products/spare-hook?language="],
+		["a value that the contract does not have", "/products/hook?language=fr"],
+		["a parameter given twice", "/products/hook?language=en&language=en"],
+		["a wrong identifier", "/products/Spare%20Hook?language=en"],
+		["an empty identifier", "/products/?language=en"],
+		["a broken identifier", "/products/%zz?language=en"],
+		["a long identifier", `/products/${"a".repeat(61)}?language=en`],
+		["a very long identifier", `/products/${"a".repeat(2000)}?language=en`],
+	])("refuses %s, and never calls the route", async (_case, url) => {
+		const { server, calls } = createProductServer()
+
+		const response = await server.inject(url)
+
+		expect(response.statusCode).toBe(400)
+		expect(contractProblems("getProduct", response)).toEqual([])
+		expect(calls).toEqual([])
+	})
+})
+
 describe("findOperation", () => {
 	it("refuses an operation that is not in the contract", () => {
 		expect(() => findOperation("signUp")).toThrow("signUp")
