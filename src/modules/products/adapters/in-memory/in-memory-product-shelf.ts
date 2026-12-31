@@ -7,5 +7,6 @@ export function inMemoryProductShelf(
 	return {
 		list: async () => products,
 		find: async (id) => products.find((product) => product.id === id) ?? null,
+		save: async () => {},
 	}
 }

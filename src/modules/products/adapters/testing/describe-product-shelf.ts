@@ -37,5 +37,38 @@ export function describeProductShelf(
 
 			expect(await shelf.find("hook")).toBeNull()
 		})
+
+		it("takes new Products, with their stock and in their order (plan 010, D7, D12)", async () => {
+			const shelf = await createShelf([])
+
+			await shelf.save([SPARE_HOOK, EMPTY_CHEST])
+
+			expect(await shelf.list()).toEqual([SPARE_HOOK, EMPTY_CHEST])
+		})
+
+		it("changes everything but the stock of a Product that is already there (plan 010, D7)", async () => {
+			const shelf = await createShelf([SPARE_HOOK, EMPTY_CHEST])
+			const texts = { en: { ...SPARE_HOOK.texts.en, name: "Better hook" } }
+
+			await shelf.save([
+				EMPTY_CHEST,
+				{ ...SPARE_HOOK, euroCents: 3000, stock: 99, texts },
+			])
+
+			expect(await shelf.list()).toEqual([
+				EMPTY_CHEST,
+				{ ...SPARE_HOOK, euroCents: 3000, texts },
+			])
+		})
+
+		it("lets go of a Product that is no longer in the list (plan 010, D8)", async () => {
+			const shelf = await createShelf([SPARE_HOOK, EMPTY_CHEST])
+
+			await shelf.save([EMPTY_CHEST])
+			expect(await shelf.list()).toEqual([EMPTY_CHEST])
+
+			await shelf.save([])
+			expect(await shelf.list()).toEqual([])
+		})
 	})
 }

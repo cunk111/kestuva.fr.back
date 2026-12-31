@@ -1,7 +1,15 @@
 import { execFile } from "node:child_process"
+import { mkdtemp, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
 import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import { products } from "../modules/products/adapters/drizzle/tables.ts"
+import {
+	EMPTY_CHEST,
+	SPARE_HOOK,
+} from "../modules/products/adapters/testing/products.ts"
 import { users } from "../modules/users/adapters/better-auth/tables.ts"
 import { startPostgres } from "../shared/database/testing/start-postgres.ts"
 
@@ -15,10 +23,14 @@ beforeAll(async () => {
 afterAll(() => postgres?.stop())
 
 // As a person would, in another process.
-const command = (name: string, env: Record<string, string> = {}) =>
+const command = (
+	name: string,
+	env: Record<string, string> = {},
+	...args: string[]
+) =>
 	run(
 		process.execPath,
-		[fileURLToPath(new URL(`${name}.ts`, import.meta.url))],
+		[fileURLToPath(new URL(`${name}.ts`, import.meta.url)), ...args],
 		{
 			env: {
 				NODE_ENV: "development",
@@ -63,6 +75,43 @@ describe("Commands", () => {
 		await expect(
 			command("save-demo-user", { DEMO_USER_NAME: "a".repeat(51) }),
 		).rejects.toThrow("DEMO_USER_NAME: name-too-long")
+	})
+
+	it("put the Products of the site in the database (spec 010, AC2.1)", async () => {
+		const { stdout } = await command("save-products")
+
+		const saved = await postgres.database.select().from(products)
+		expect(saved.length).toBeGreaterThan(0)
+		expect(stdout).toContain(`The Shop has ${saved.length} Products.`)
+	})
+
+	it("save no Product at all when one is wrong, and say which and why (plan 010, D8)", async () => {
+		const before = await postgres.database.select().from(products)
+		const folder = await mkdtemp(join(tmpdir(), "products-"))
+		const file = join(folder, "products.json")
+		const { en } = SPARE_HOOK.texts
+		await writeFile(
+			file,
+			JSON.stringify([
+				SPARE_HOOK,
+				{ ...EMPTY_CHEST, euroCents: 0 },
+				{ ...SPARE_HOOK, texts: { en: { ...en, name: "" } } },
+			]),
+		)
+
+		const run = command("save-products", {}, file).then(() => "saved")
+
+		await expect(run).rejects.toMatchObject({
+			code: 1,
+			stderr: expect.stringContaining(
+				[
+					'- number 2, "empty-treasure-chest": wrong-price',
+					'- number 3, "spare-hook": empty-text (en, name), repeated-id',
+				].join("\n"),
+			),
+		})
+		await rm(folder, { recursive: true })
+		expect(await postgres.database.select().from(products)).toEqual(before)
 	})
 
 	it("say why the database does not answer, and not whom they looked for (AC4.2)", async () => {
