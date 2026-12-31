@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest"
 import { startPostgres } from "../../../../shared/database/testing/start-postgres.ts"
 import { LANGUAGES, type Product } from "../../domain/product.ts"
 import { describeProductShelf } from "../testing/describe-product-shelf.ts"
-import { SPARE_HOOK } from "../testing/products.ts"
+import { EMPTY_CHEST, SPARE_HOOK } from "../testing/products.ts"
 import { drizzleProductShelf } from "./drizzle-product-shelf.ts"
 import { products, productTexts } from "./tables.ts"
 
@@ -55,6 +55,20 @@ describe("drizzleProductShelf", () => {
 			.insert(productTexts)
 			.values({ ...hookTexts, language: "eo" })
 
+		expect(await shelf.list()).toEqual([SPARE_HOOK])
+	})
+
+	it("changes nothing when it cannot save everything (plan 010, D8)", async () => {
+		const shelf = await fillShelf([SPARE_HOOK])
+		const saving = shelf
+			.save([
+				{ ...SPARE_HOOK, euroCents: 3000 },
+				// The database refuses this price.
+				{ ...EMPTY_CHEST, euroCents: 0 },
+			])
+			.then(() => "saved")
+
+		await expect(saving).rejects.toThrow()
 		expect(await shelf.list()).toEqual([SPARE_HOOK])
 	})
 

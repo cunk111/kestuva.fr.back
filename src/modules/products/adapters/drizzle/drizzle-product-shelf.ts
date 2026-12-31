@@ -71,5 +71,6 @@ export function drizzleProductShelf(database: Database): ProductShelf {
 			const [draft] = toDrafts(await selectRows().where(eq(products.id, id)))
 			return draft === undefined ? null : toProduct(draft)
 		},
+		async save() {},
 	}
 }
